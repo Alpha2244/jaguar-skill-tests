@@ -1,3 +1,4 @@
+@'
 name: Render test
 
 on:
@@ -19,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chunk: [1, 2, 3, 4]          # 4 parallel workers x 18 frames = 72
+        chunk: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
 
@@ -33,8 +34,21 @@ jobs:
       - name: Download Blender
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          curl -L -o b.tar.xz "https://download.blender.org/release/Blender3.6/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
-          mkdir blender && tar -xf b.tar.xz -C blender --strip-components=1
+          F="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          for URL in \
+            "https://download.blender.org/release/Blender3.6/$F" \
+            "https://ftp.nluug.nl/pub/graphics/blender/release/Blender3.6/$F"; do
+            for i in 1 2 3; do
+              rm -f b.tar.xz
+              if curl -fL --retry 3 -o b.tar.xz "$URL" && xz -t b.tar.xz; then
+                break 2
+              fi
+              echo "Attempt $i failed for $URL"
+              sleep 10
+            done
+          done
+          xz -t b.tar.xz
+          mkdir -p blender && tar -xf b.tar.xz -C blender --strip-components=1
 
       - name: Install system libs
         run: sudo apt-get update && sudo apt-get install -y libxi6 libxrender1 libxkbcommon0 libgl1 libxxf86vm1 libsm6 libxfixes3 libxext6 libegl1
@@ -76,3 +90,11 @@ jobs:
         with:
           name: result-video
           path: result.mp4
+'@ | Set-Content .github\workflows\render-test.yml -Encoding utf8
+
+git add .
+git commit -m "robust blender download"
+git push
+gh workflow run "Render test"
+Start-Sleep 15
+gh run watch
