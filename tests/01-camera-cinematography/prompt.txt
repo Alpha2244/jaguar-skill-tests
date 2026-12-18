@@ -1,0 +1,6 @@
+Use the camera-cinematography skill.
+Shot: slow dolly-in toward the jaguar's face over 3 seconds (72 frames at 24 fps).
+Start wide (camera ~10 units away), end close (~3 units). Smooth ease in and ease out.
+The camera must keep the subject's face centered the whole time (use a Track To constraint).
+Write a headless bpy script (no MCP, no viewport). Render with Workbench at 854x480.
+Name the camera CAM_Zoom. Output frames as PNG.
