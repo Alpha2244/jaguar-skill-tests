@@ -37,7 +37,7 @@ jobs:
           mkdir blender && tar -xf b.tar.xz -C blender --strip-components=1
 
       - name: Install system libs
-        run: sudo apt-get update && sudo apt-get install -y libxi6 libxrender1 libxkbcommon0 libgl1 libxxf86vm1 libsm6 libxfixes3 libxext6
+        run: sudo apt-get update && sudo apt-get install -y libxi6 libxrender1 libxkbcommon0 libgl1 libxxf86vm1 libsm6 libxfixes3 libxext6 libegl1
 
       - name: Render this chunk
         run: |
